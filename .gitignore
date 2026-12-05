@@ -1,0 +1,8 @@
+# Arquivos gerados
+dados.csv
+dist/
+build/
+
+# Arquivos temporários
+__pycache__/
+*.pyc
