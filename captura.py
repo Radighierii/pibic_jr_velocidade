@@ -11,9 +11,9 @@ falhas = 0
 
 while True:
     camera = cv2.VideoCapture(url_IP_Webcam)    #inicia a captura de vídeo da câmera padrão
-                                    #camera = fonte de vídeo
+                                                #camera = fonte de vídeo
 
-    if not camera.isOpened(): #verifica se a câmera foi aberta corretamente
+    if not camera.isOpened():   #verifica se a câmera foi aberta corretamente
         camera.release()
         print("\n\nCamera nao abriu corretamente\n")
         falhas += 1
@@ -39,7 +39,40 @@ fps_camera = camera.get(cv2.CAP_PROP_FPS)   #pega a frequencia da camera
 if(fps_camera <= 0):
     print("\n\nErro na obtencao da frequencia! (=0)\n")
 
-tempo_inicio = time.perf_counter() #perf_counter() retorna o tempo da MÁQUINA, não do relógio (igual millis())
+tempo_aquecimento = 5   #segundos
+
+print(f"\nEstabilizando imagem por {tempo_aquecimento} segundos...")
+
+tempo_aquecimento_inicio = time.perf_counter()
+
+while time.perf_counter() - tempo_aquecimento_inicio < tempo_aquecimento:
+    captura_ok, frame = camera.read()
+    if not captura_ok:
+        print("\n\nFalha durante a estabilização.")
+        falhas += 1
+        if falhas >= 10:
+            print("\n\nFalhas demais. Abortando...")
+            camera.release()
+            exit(1)
+    else:
+        falhas = 0
+
+print("\nEstabilização concluída! Iniciando coleta...")
+
+largura = int(camera.get(cv2.CAP_PROP_FRAME_WIDTH))
+altura = int(camera.get(cv2.CAP_PROP_FRAME_HEIGHT))
+#obtenção de altura e largura de vídeo
+
+fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+
+video = cv2.VideoWriter(
+    "captura.mp4",
+    fourcc,
+    fps_camera,
+    (largura, altura)
+)   #inicializa o armazenamento de vídeo
+
+tempo_inicio = None
 frames_totais = 0
 
 with open("dados.csv", 'w', newline="") as arquivo_dados:   #abre o arquivo dos dados salvos
@@ -62,11 +95,16 @@ with open("dados.csv", 'w', newline="") as arquivo_dados:   #abre o arquivo dos 
                 break
             continue
 
+        video.write(frame)
+
         falhas = 0
 
+        frame_atual = frames_totais
         frames_totais += 1
 
-        tempo_atual = time.perf_counter() #pega o tempo atual
+        tempo_atual = time.perf_counter()   #pega o tempo
+        if tempo_inicio is None:
+            tempo_inicio = tempo_atual
         tempo_total = tempo_atual - tempo_inicio
         fps = None
         fps_medio = None
@@ -76,12 +114,12 @@ with open("dados.csv", 'w', newline="") as arquivo_dados:   #abre o arquivo dos 
             tempo_anterior = tempo_atual
             primeiro_frame = False
         else:
-            tempo_decorrido = tempo_atual - tempo_anterior #acha o delta T
-            tempo_anterior = tempo_atual #salva para próxima iteração
-            intervalo_ms = tempo_decorrido * 1000 #time.perf_counter() retorna em segundos, precisa em ms
-            fps = (1 / tempo_decorrido) if tempo_decorrido > 0 else 0 #fps = 1 / delta T
-            fps_medio = ((frames_totais - 1)  / (tempo_atual - tempo_inicio)) if tempo_atual - tempo_inicio > 0 else 0
-            #frames totais começa em 1; não pode dividir por 0 (instante de abertura, improvável)
+            tempo_decorrido = tempo_atual - tempo_anterior              #acha o delta T
+            tempo_anterior = tempo_atual                                #salva para próxima iteração
+            intervalo_ms = tempo_decorrido * 1000                       #time.perf_counter() retorna em segundos, precisa em ms
+            fps = (1 / tempo_decorrido) if tempo_decorrido > 0 else 0   #fps = 1 / delta T
+            fps_medio = ((frames_totais - 1)  / (tempo_atual - tempo_inicio))
+            #frames totais começa em 1
 
         cv2.imshow("Captura", frame)    #exibe a imagem
         
@@ -102,17 +140,18 @@ with open("dados.csv", 'w', newline="") as arquivo_dados:   #abre o arquivo dos 
 
         tecla = cv2.waitKey(1) & 0xFF   #espera o input da tecla (retorna um INT)
                                         #0xFF serve para manter apenas 8 bits do código
-        if tecla == ord('q'): #ord serve para pegar o código int da tecla
+        if tecla == ord('q'):           #ord serve para pegar o código int da tecla
             break
 
-camera.release()    #libera a câmera
+camera.release()        #libera a câmera
+video.release()         #libera o vídeo
 cv2.destroyAllWindows() #fecha todas as  janelas
 
 if falhas >= falhas_max:
     print("Não foi possível fazer a apuração dos dados (ERROS DEMAIS)")
 else:
     print("DADOS DO ULTIMO FRAME: ")
-    print({"frame":frames_totais, 
+    print({"frame":frame_atual, 
         "fps": fps, 
         "intervalo_ms":intervalo_ms
         })

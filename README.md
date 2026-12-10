@@ -12,8 +12,6 @@ Este projeto faz parte de uma pesquisa maior que busca desenvolver soluções de
 
 A finalidade desta parte é testar o efeito da velocidade na aquisição e tratamento de imagem com tecnologia barata para encontrar um ponto de ótimo da qualidade final do tratamento de imagem por IA.
 
----
-
 ## 2. Objetivos
 
 Avaliar como a velocidade de movimentação da câmera influencia a captura e a qualidade das imagens, buscando encontrar uma condição adequada para seu processamento por Inteligência Artificial.
@@ -24,8 +22,6 @@ Para isso, o projeto envolve:
 - Analisar a qualidade das imagens obtidas;
 - Coletar e processar os dados dos experimentos.
 
----
-
 ## 3. Tecnologias utilizadas
 
 - **Python:** linguagem utilizada no desenvolvimento do programa.
@@ -33,9 +29,18 @@ Para isso, o projeto envolve:
 - **CSV:** formato utilizado para armazenar os dados obtidos durante os testes.
 - **PyInstaller:** ferramenta utilizada para gerar um executável do programa.
 
----
+## 4. Funcionalidades
 
-## 4. Instalação e execução
+- Captura de vídeo por meio do aplicativo IP Webcam.
+- Calculo de fps instantâneo e médio.
+- Medição de intervalo entre frames.
+- Armazenamento dos dados obtidos para CSV.
+
+## 5. Instalação e execução
+
+### Compatibilidade
+
+O projeto é compatível apenas com Windows.
 
 ### Requisitos
 
@@ -91,7 +96,5 @@ Neste arquivo, estão salvos:
 |intervalo_ms|Intervalo entre frames, em ms|
 |fps_camera|Frequência informada pela câmera|
 
----
-
-## 5. Agradecimentos
+## 6. Agradecimentos
 À Universidade Estadual Paulista (Unesp), à Faculdade de Engenharia de Bauru (FEB) e aos orientadores José de Souza Rodrigues e Kátia Lívia Zambon por permitirem a realização e o apoio à pesquisa.
