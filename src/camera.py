@@ -1,28 +1,34 @@
 import cv2
 import time
-def conectarCamera(url, falhas_max):
+def conectarCamera(url, falhasMax):
     falhas = 0
     while True:
-        camera = cv2.VideoCapture(url)    #inicia a captura de vídeo da câmera padrão
-                                                    #camera = fonte de vídeo
+    #loop de conexão
+        camera = cv2.VideoCapture(url)
+        #inicia a captura de vídeo da câmera padrão
+        #camera = fonte de vídeo
 
-        if not camera.isOpened():   #verifica se a câmera foi aberta corretamente
+        if not camera.isOpened():
+        #verifica se a câmera foi aberta corretamente
             camera.release()
-            print("\n\nCâmera não abriu corretamente\n")
             falhas += 1
-            if falhas >= falhas_max:
-                print("\n\nFalhas demais. Abortando...\n")
+            if falhas >= falhasMax:
                 return None
         else:
             break
+
     return camera
 
-def estabilizarCamera(camera, tempo_estabilizacao):
+def estabilizarCamera(camera, tempoEstabilizacao):
     falhas = 0
-    tempo_inicio = time.perf_counter()
-    while time.perf_counter() - tempo_inicio < tempo_estabilizacao:
-        captura_ok, frame = camera.read()
-        if not captura_ok:
+    tempoInicio = time.perf_counter()
+    #time.perf_counter() pega o tempo atual em s
+
+    while time.perf_counter() - tempoInicio < tempoEstabilizacao:
+    #repete enquanto o delta t for menor do que o desejado
+        capturaOk, frame = camera.read()
+        if not capturaOk:
+        #verifica se a captura ocorreu normalmente
             falhas += 1
             if falhas >= 10:
                 return False
