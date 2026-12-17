@@ -46,6 +46,9 @@ if not estabilizado:
     exit(1)
 #verifica se a estabilização ocorreu normalmente
 
+for _ in range(120):
+        camera_conectada.grab()
+
 print("\nInicializando vídeo...")
 video_conectado = video.inicializarVideo(camera_conectada, fps_transmissao, arquivo_video)
 if video_conectado is None:
@@ -77,7 +80,7 @@ with open("dados.csv", 'w', newline="") as arquivo_dados:
 
     while True:
     #loop de captura principal
-        captura_ok, frame = camera.read()
+        captura_ok, frame = camera_conectada.read()
         
         if not captura_ok:
         #verifica se a captura foi bem sucedida
@@ -145,7 +148,7 @@ with open("dados.csv", 'w', newline="") as arquivo_dados:
         arquivo_dados.flush()
         #tranferência dos dados do buffer para o SO
 
-        video.write(frame)
+        video_conectado.write(frame)
 
         tecla = cv2.waitKey(1) & 0xFF   #espera o input da tecla (retorna um INT)
                                         #0xFF serve para manter apenas 8 bits do código
