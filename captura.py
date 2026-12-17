@@ -3,14 +3,14 @@ import csv
 #import numpy as np  #contas matemáticas
 import time #tempo
 
-url_IP_Webcam = "http://" + input("Insira o endereço no app IP Webcam (modelo xxx.xxx.xx.xxx:xxxx): ") + "/video"
+url_ip_webcam = "http://" + input("Insira o endereço no app IP Webcam (modelo xxx.xxx.xx.xxx:xxxx): ") + "/video"
 #URL da câmera IP | IP Webcam no celular)
 
 falhas_max = 10
 falhas = 0
 
 while True:
-    camera = cv2.VideoCapture(url_IP_Webcam)    #inicia a captura de vídeo da câmera padrão
+    camera = cv2.VideoCapture(url_ip_webcam)    #inicia a captura de vídeo da câmera padrão
                                                 #camera = fonte de vídeo
 
     if not camera.isOpened():   #verifica se a câmera foi aberta corretamente

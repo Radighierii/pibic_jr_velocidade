@@ -1,7 +1,7 @@
 import cv2
 from math import isfinite
-def inicializarVideo(camera, fpsCamera, arquivoVideo):
-    if fpsCamera <= 0 or not isfinite(fpsCamera):
+def inicializarVideo(camera, fps_camera, arquivo_video):
+    if fps_camera <= 0 or not isfinite(fps_camera):
         return None
     #fps deve ser um valor válido
     largura = int(camera.get(cv2.CAP_PROP_FRAME_WIDTH))
@@ -11,9 +11,9 @@ def inicializarVideo(camera, fpsCamera, arquivoVideo):
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
     #define o codigo de 4 caracteres "mp4v"
 
-    video = cv2.VideoWriter(arquivoVideo, 
+    video = cv2.VideoWriter(arquivo_video, 
                             fourcc, 
-                            fpsCamera,
+                            fps_camera,
                             (largura, altura))
     #inicializa o armazenamento de vídeo. Passa:
     #1- nome do arquivo que armazenará o vídeo;
@@ -28,10 +28,10 @@ def inicializarVideo(camera, fpsCamera, arquivoVideo):
         return None
 
 def coletarFrames(camera, video):
-    capturaOk, frame = camera.read()
+    captura_ok, frame = camera.read()
 
-    if capturaOk:
+    if captura_ok:
     #verifica se houve erro na captura
         video.write(frame)
 
-    return capturaOk, frame
+    return captura_ok, frame
