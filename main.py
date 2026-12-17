@@ -3,9 +3,9 @@ import csv
 import time
 from src import (camera, video)
 
-#===============#
-#   VARIÁVEIS   #
-#===============#
+#===========#
+# VARIÁVEIS #
+#===========#
 
 TEMPO_ESTABILIZAR = 5
 #tempo em segundos desejado na estabilização da câmera (padrão 5s)
@@ -22,11 +22,11 @@ tempo_frame_anterior = None
 frames_totais = 0
 #frames totais de execução
 
-#===================#
-#   CONFIGURAÇÃO    #
-#===================#
+#==============#
+# CONFIGURAÇÃO #
+#==============#
 
-url_ip_webcam = "http://" + input("Insira o endereço no app IP Webcam (modelo xxx.xxx.xx.xxx:xxxx): ") + "/video"
+url_ip_webcam = "http://" + input("Insira o endereço no app de captura (modelo xxx.xxx.xxx.xxx:xxxx): ") + "/video"
 #URL da câmera IP | IP Webcam no celular)
 
 print("\nConectando câmera...")
@@ -66,45 +66,113 @@ if op == '1':
 else:
     op = '\r'
 
-#=======================#
-#   CAPTURA DE IMAGEM   #
-#=======================#
+#===================================#
+# CAPTURA E ARMAZENAMENTO DE IMAGEM #
+#===================================#
 
-while True:
-#loop de captura principal
-    captura_ok, frame = video.coletarFrames(camera_conectada, video_conectado)
-    
-    if not captura_ok:
-    #verifica se a captura foi bem sucedida
-        falhas += 1
-        if falhas >= FALHAS_MAX:
-            print("\n\nFalha na captura. Abortando...")
-            camera_conectada.release()
-            video_conectado.release()
-            break
-        continue
+with open("dados.csv", 'w', newline="") as arquivo_dados:
 
-    falhas = 0
+    escritor = csv.writer(arquivo_dados)
+    escritor.writerow(["Frame", "Tempo(s)", "Intervalo (ms)", "FPS Instantâneo", "FPS Médio"])
 
-    frames_totais += 1
-    #incrementa 1 à quantidade de frames
+    while True:
+    #loop de captura principal
+        captura_ok, frame = camera.read()
+        
+        if not captura_ok:
+        #verifica se a captura foi bem sucedida
+            falhas += 1
+            if falhas >= FALHAS_MAX:
+                print("\n\nFalha na captura. Abortando...")
+                break
+            continue
 
-    tempo_frame_atual = time.perf_counter()
-    #armazena o tempo atual (tempo de máquina, como millis() do Arduino)
+        falhas = 0
 
-    if tempo_frame_anterior is None:
-    #se for a primeira captura
-        tempo_inicio_captura = tempo_frame_atual
+        cv2.imshow("Captura", frame)
+        #exibe a imagem
+
+        #==================#
+        # LÓGICA DOS DADOS #
+        #==================#
+
+        frames_totais += 1
+        #incrementa 1 à quantidade de frames
+
+        tempo_frame_atual = time.perf_counter()
+        #armazena o tempo atual (tempo de máquina, como millis() do Arduino)
+
+        if tempo_frame_anterior is None:
+        #se for a primeira captura
+            tempo_inicio_captura = tempo_frame_atual
+            tempo_frame_anterior = tempo_frame_atual
+        tempo_total = tempo_frame_atual - tempo_inicio_captura
+        #Δt total
+
+        intervalo_seg = tempo_frame_atual - tempo_frame_anterior
+        intervalo_ms = intervalo_seg * 1000
+        #intervalo entre frames
+
+        fps_instantaneo = 1 / intervalo_seg if intervalo_seg > 0 else 0
+        fps_medio = (frames_totais - 1) / tempo_total if tempo_total > 0 else 0
+
         tempo_frame_anterior = tempo_frame_atual
-    tempo_total = tempo_frame_atual - tempo_inicio_captura
-    #Δt total
+        #armazena o tempo atual para cálculos futuros
 
-    intervalo_ms = tempo_frame_atual - tempo_frame_anterior
-    intervalo_seg = intervalo_ms * 1000
-    #intervalo entre frames
+        #====================#
+        # EXIBIÇÃO DOS DADOS #
+        #====================#
 
-    fps_instantaneo = 1 / tempo_total if tempo_total > 0 else 0
-    fpsMedio = (frames_totais - 1) / tempo_total if tempo_total > 0 else 0
+        print(f"{op}FPS instantaneo: {fps_instantaneo:.2f} fps | "
+            f"FPS médio: {fps_medio:.2f} fps | "
+            f"Intervalo entre frames: {intervalo_ms:.2f} ms\033[K", # \033[K apaga dados que ficam a mais na linha 
+            end="", flush=True
+        )
 
-    tempo_frame_anterior = tempo_frame_atual
-    #armazena o tempo atual para cálculos futuros
+        #=========================#
+        # ARMAZENAMENTO DOS DADOS #
+        #=========================#
+
+        escritor.writerow([
+            frames_totais,
+            tempo_total,
+            intervalo_ms,
+            fps_instantaneo,
+            fps_medio
+        ])
+        #escreve no arquivo
+
+        arquivo_dados.flush()
+        #tranferência dos dados do buffer para o SO
+
+        video.write(frame)
+
+        tecla = cv2.waitKey(1) & 0xFF   #espera o input da tecla (retorna um INT)
+                                        #0xFF serve para manter apenas 8 bits do código
+        if tecla == ord('q'):           #ord serve para pegar o código int da tecla
+            break
+
+camera_conectada.release()
+video_conectado.release()
+cv2.destroyAllWindows()
+
+if falhas >= FALHAS_MAX:
+    print("Não foi possível fazer a apuração dos dados (ERROS DEMAIS).")
+    exit(1)
+
+elif frames_totais == 0:
+    print("Nenhum frame foi capturado.")
+    exit(1)
+
+print("\nDADOS DO ULTIMO FRAME: ")
+print(f"Último frame: {frames_totais}")
+print(f"FPS Instantâneo: {fps_instantaneo} fps")
+print(f"Intervalo (ms): {intervalo_ms} ms")
+
+print("\nDADOS GERAIS: ")
+print(f"FPS Médio: {fps_medio} fps")
+print(f"Frames totais: {frames_totais}")
+print(f"Tempo total: {tempo_total * 1000} ms")
+
+print("INFORMAÇÕES SALVAS EM \"dados.csv\"")
+input("Digite ENTER para finalizar.")

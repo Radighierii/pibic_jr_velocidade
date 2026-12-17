@@ -26,12 +26,3 @@ def inicializarVideo(camera, fps_camera, arquivo_video):
     #verifica se o vídeo esta aberto e funcionando
     else:
         return None
-
-def coletarFrames(camera, video):
-    captura_ok, frame = camera.read()
-
-    if captura_ok:
-    #verifica se houve erro na captura
-        video.write(frame)
-
-    return captura_ok, frame
